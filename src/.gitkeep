@@ -1,0 +1,236 @@
+
+import * as THREE from 'three';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x91b8d5);
+scene.fog = new THREE.Fog(0x91b8d5, 35, 110);
+
+const camera = new THREE.PerspectiveCamera(
+  65,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  200
+);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+const ambient = new THREE.HemisphereLight(0xffffff, 0x526044, 2);
+scene.add(ambient);
+
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(20, 35, 15);
+sun.castShadow = true;
+scene.add(sun);
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(200, 200),
+  new THREE.MeshStandardMaterial({ color: 0x54834b })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+function makeBox(x, y, z, w, h, d, color) {
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(w, h, d),
+    new THREE.MeshStandardMaterial({ color })
+  );
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+  return mesh;
+}
+
+// Village road
+makeBox(0, 0.03, 0, 9, 0.08, 100, 0x9b927d);
+makeBox(0, 0.04, 0, 5, 0.09, 100, 0xb5a78c);
+
+// Houses
+function house(x, z, color) {
+  makeBox(x, 1.5, z, 6, 3, 6, color);
+
+  const roof = new THREE.Mesh(
+    new THREE.ConeGeometry(4.8, 2.5, 4),
+    new THREE.MeshStandardMaterial({ color: 0x633d36 })
+  );
+  roof.position.set(x, 4.1, z);
+  roof.rotation.y = Math.PI / 4;
+  roof.castShadow = true;
+  scene.add(roof);
+
+  makeBox(x, 1, z + 3.05, 1.2, 2, 0.15, 0x493025);
+  makeBox(x - 1.8, 1.9, z + 3.1, 1.1, 0.9, 0.15, 0x9ed6e8);
+  makeBox(x + 1.8, 1.9, z + 3.1, 1.1, 0.9, 0.15, 0x9ed6e8);
+}
+
+house(-10, -10, 0xe8c89a);
+house(11, -15, 0xd8b7a1);
+house(-12, 12, 0xd5d0a0);
+house(13, 15, 0xc7a5a0);
+
+// Trees
+function tree(x, z) {
+  makeBox(x, 1.5, z, 0.7, 3, 0.7, 0x65442c);
+
+  const leaves = new THREE.Mesh(
+    new THREE.SphereGeometry(2.1, 8, 8),
+    new THREE.MeshStandardMaterial({ color: 0x28633b })
+  );
+  leaves.position.set(x, 4, z);
+  leaves.castShadow = true;
+  scene.add(leaves);
+}
+
+for (let i = 0; i < 65; i++) {
+  const x = (Math.random() - 0.5) * 90;
+  const z = (Math.random() - 0.5) * 90;
+
+  if (Math.abs(x) > 9) tree(x, z);
+}
+
+// Player
+const player = new THREE.Group();
+
+const body = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.45, 0.55, 1.5, 8),
+  new THREE.MeshStandardMaterial({ color: 0x315a9b })
+);
+body.position.y = 1.1;
+player.add(body);
+
+const head = new THREE.Mesh(
+  new THREE.SphereGeometry(0.48, 16, 16),
+  new THREE.MeshStandardMaterial({ color: 0xffd2ad })
+);
+head.position.y = 2.15;
+player.add(head);
+
+const hair = new THREE.Mesh(
+  new THREE.SphereGeometry(0.5, 12, 12),
+  new THREE.MeshStandardMaterial({ color: 0x24202b })
+);
+hair.scale.set(1, 0.65, 1);
+hair.position.y = 2.45;
+player.add(hair);
+
+scene.add(player);
+
+// NPC
+const npc = new THREE.Group();
+const npcBody = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.45, 0.5, 1.5, 8),
+  new THREE.MeshStandardMaterial({ color: 0x8c4e9b })
+);
+npcBody.position.y = 1.1;
+npc.add(npcBody);
+
+const npcHead = new THREE.Mesh(
+  new THREE.SphereGeometry(0.45, 16, 16),
+  new THREE.MeshStandardMaterial({ color: 0xffd2ad })
+);
+npcHead.position.y = 2.1;
+npc.add(npcHead);
+
+npc.position.set(3, 0, -7);
+scene.add(npc);
+
+// Controls
+const keys = {};
+let joyX = 0;
+let joyY = 0;
+
+window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
+window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+
+const joystick = document.getElementById('joystick');
+const stick = document.getElementById('stick');
+
+if (joystick) {
+  joystick.addEventListener('touchmove', e => {
+    const rect = joystick.getBoundingClientRect();
+    const touch = e.touches[0];
+    joyX = Math.max(-1, Math.min(1, (touch.clientX - rect.left - rect.width / 2) / 40));
+    joyY = Math.max(-1, Math.min(1, (touch.clientY - rect.top - rect.height / 2) / 40));
+    if (stick) stick.style.transform = `translate(${joyX * 25}px,${joyY * 25}px)`;
+  });
+
+  joystick.addEventListener('touchend', () => {
+    joyX = 0;
+    joyY = 0;
+    if (stick) stick.style.transform = '';
+  });
+}
+
+// Game interface
+function message(text) {
+  let box = document.getElementById('game-message');
+
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'game-message';
+    box.style.cssText =
+      'position:fixed;top:15%;left:50%;transform:translateX(-50%);background:#171923;color:white;padding:14px 20px;border-radius:12px;z-index:10;text-align:center;';
+    document.body.appendChild(box);
+  }
+
+  box.textContent = text;
+  box.style.display = 'block';
+}
+
+function interact() {
+  if (player.position.distanceTo(npc.position) < 5) {
+    message('Village Guide: Welcome, adventurer! Explore the village and begin your journey.');
+  } else {
+    message('There is nobody nearby.');
+  }
+}
+
+const talkButton = document.getElementById('talk-button');
+if (talkButton) talkButton.addEventListener('click', interact);
+
+// Camera and movement
+camera.position.set(0, 7, 10);
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  const forward =
+    (keys.w || keys.arrowup ? 1 : 0) -
+    (keys.s || keys.arrowdown ? 1 : 0) - joyY;
+
+  const sideways =
+    (keys.d || keys.arrowright ? 1 : 0) -
+    (keys.a || keys.arrowleft ? 1 : 0) + joyX;
+
+  const direction = new THREE.Vector3(sideways, 0, forward);
+
+  if (direction.length() > 0.1) {
+    direction.normalize();
+    player.position.addScaledVector(direction, 0.12);
+    player.rotation.y = Math.atan2(direction.x, direction.z);
+  }
+
+  const target = player.position.clone();
+  target.y += 3;
+  const desiredCamera = player.position.clone();
+  desiredCamera.y += 6;
+  desiredCamera.z += 9;
+
+  camera.position.lerp(desiredCamera, 0.08);
+  camera.lookAt(target);
+
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+animate();
