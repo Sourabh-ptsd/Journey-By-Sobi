@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101827">
+<title>JOURNEY BY SOBI</title>
+<link rel="stylesheet" href="src/style.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+</head>
+<body>
+<div id="loading"><div class="logo">JOURNEY <span>BY SOBI</span></div><p>THE WORLD IS WAITING</p><div class="loadbar"><i></i></div><small>BY SOURABH.GAMES</small></div>
+<div id="hud">
+  <div class="topline"><div class="brand">JOURNEY <b>BY SOBI</b></div><div class="region">✦ GREENHAVEN VILLAGE</div></div>
+  <div class="status"><span>❤ <b id="hp">100</b></span><span>✧ <b id="level">LV. 1</b></span><span>◈ <b id="gold">25 G</b></span></div>
+  <div id="minimap"><canvas id="map" width="150" height="150"></canvas><small>N</small></div>
+  <div id="hint">Explore the village. Find the Adventurer Guide.</div>
+  <div id="dialog" class="hidden"><strong id="speaker">Villager</strong><p id="words"></p><button id="closeDialog">CONTINUE</button></div>
+  <div id="quest"><b>✦ FIRST STEPS</b><p id="questText">Speak to the Adventurer Guide.</p></div>
+  <div id="controls"><div id="stick"><div id="nub"></div></div><div class="actions"><button id="interact">TALK</button><button id="jump">JUMP</button><button id="mapbtn">MAP</button></div></div>
+  <div id="mapPanel" class="hidden"><button id="mapClose">✕</button><h2>WORLD MAP</h2><canvas id="bigmap" width="600" height="420"></canvas><p>GREENHAVEN — The beginning of your journey.</p></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body></html>
